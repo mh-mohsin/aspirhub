@@ -253,7 +253,7 @@ const Home = () => {
         />
         <div className="relative z-10 w-full min-w-0 max-w-3xl space-y-6">
           <p className="text-sm font-semibold tracking-wide text-[#5EEAD4]">
-            Learn · Create · Test · Earn
+            A Central Platform for Aspirants
           </p>
           <h1
             className="text-3xl sm:text-5xl md:text-[52px] font-bold tracking-tight leading-[1.15] text-white"

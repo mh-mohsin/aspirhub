@@ -9,7 +9,7 @@ import {
   doc,
   arrayUnion,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../../firebase';
+import { db, handleFirestoreError, OperationType, auth } from '../../firebase';
 import { sendApprovalEmail, sendPayoutEmail } from '../../lib/email';
 import { PaymentRequest, WithdrawalRequest } from '../../types';
 import { format } from 'date-fns';
@@ -240,7 +240,11 @@ const ManagePayments: React.FC<ManagePaymentsProps> = ({
       });
     } catch (error) {
       console.error('Error updating withdrawal:', error);
-      setFeedback({ type: 'error', message: 'Failed to update withdrawal request.' });
+      const e = error as { code?: string; message?: string };
+      setFeedback({
+        type: 'error',
+        message: `Failed to update withdrawal request. [${e.code || 'no-code'}] ${e.message || ''} | project: ${db.app.options.projectId}, admin: ${auth.currentUser?.email}, id: ${w.id}`,
+      });
     } finally {
       setProcessingId(null);
     }

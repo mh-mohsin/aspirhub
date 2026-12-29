@@ -304,11 +304,11 @@ const TestResultPage = () => {
               <p className="text-xl font-bold text-gray-900">{result.score} / {result.total}</p>
             </div>
             <div className="text-center p-4 bg-emerald-50 rounded-2xl">
-              <p className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-1">সঠিক</p>
+              <p className="text-xs font-bold text-emerald-400 uppercase tracking-widest mb-1">Correct</p>
               <p className="text-xl font-bold text-emerald-600">{correctCount}</p>
             </div>
             <div className="text-center p-4 bg-red-50 rounded-2xl">
-              <p className="text-xs font-bold text-red-400 uppercase tracking-widest mb-1">ভুল</p>
+              <p className="text-xs font-bold text-red-400 uppercase tracking-widest mb-1">Wrong</p>
               <p className="text-xl font-bold text-red-600">{incorrectCount}</p>
             </div>
             <div className="text-center p-4 bg-gray-50 rounded-2xl">

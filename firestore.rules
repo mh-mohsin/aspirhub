@@ -346,9 +346,22 @@ service cloud.firestore {
       allow create: if isValidId(withdrawalId) &&
         (isCreator() || isAdmin()) &&
         isValidWithdrawalCreate(incoming());
+      // Admins may settle or reject a pending withdrawal. A paid payout must
+      // include the transaction ID and the sender's bKash number because the
+      // admin UI writes those fields together with the status.
       allow update: if isValidId(withdrawalId) && isAdmin() &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
-        incoming().status in ['pending', 'paid', 'rejected'];
+        existing().status == 'pending' &&
+        incoming().status in ['paid', 'rejected'] &&
+        (
+          (incoming().status == 'paid' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'trxId', 'senderBkash']) &&
+            'trxId' in incoming() && incoming().trxId is string &&
+            incoming().trxId.size() >= 1 && incoming().trxId.size() <= 40 &&
+            'senderBkash' in incoming() && incoming().senderBkash is string &&
+            incoming().senderBkash.matches('^\\+?[0-9]{8,14}$')) ||
+          (incoming().status == 'rejected' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status']))
+        );
       allow delete: if isValidId(withdrawalId) && isAdmin();
     }
 

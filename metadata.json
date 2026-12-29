@@ -1,0 +1,6 @@
+{
+  "name": "AspirHub",
+  "description": "AspirHub — A Central Platform for Aspirants. বিজিএস এবং আইন পরীক্ষার প্রস্তুতির জন্য সেরা প্ল্যাটফর্ম। MCQ টেস্ট এবং শিক্ষামূলক ব্লগের মাধ্যমে আপনার প্রস্তুতিকে আরও শক্তিশালী করুন।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

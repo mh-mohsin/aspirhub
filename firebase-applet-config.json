@@ -1,0 +1,10 @@
+{
+  "projectId": "aspirents-bbc",
+  "appId": "1:1046756259959:web:3dcf2988e40d47636f2e72",
+  "apiKey": "AIzaSyCzaiH_sILvBDtKXXnvJlb4zHMXhmXAO4s",
+  "authDomain": "aspirents-bbc.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "aspirents-bbc.firebasestorage.app",
+  "messagingSenderId": "1046756259959",
+  "measurementId": "G-Q01M18QQSE"
+}

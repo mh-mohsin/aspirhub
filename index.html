@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <!-- Favicon / Tab Icon (AspirHub SVG Logo Mark) -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0A2558" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="AspirHub" />
+    
+    <!-- Primary Meta Tags -->
+    <title>AspirHub — A Central Platform for Aspirants</title>
+    <meta name="title" content="AspirHub — A Central Platform for Aspirants" />
+    <meta name="description" content="AspirHub — A Central Platform for Aspirants. বিজিএস এবং আইন পরীক্ষার প্রস্তুতির জন্য সেরা প্ল্যাটফর্ম। MCQ টেস্ট এবং শিক্ষামূলক ব্লগের মাধ্যমে আপনার প্রস্তুতিকে আরও শক্তিশালী করুন।" />
+    <meta name="keywords" content="AspirHub, BJS, BCS, Law, MCQ Test, Bangladesh Judicial Service, আইন, বিজিএস, এমসিকিউ টেস্ট, আইন শিক্ষা, Judiciary preparation Bangladesh" />
+    <meta name="author" content="AspirHub" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://aspirentsbbcbymohsin.run.app/" />
+    <meta property="og:title" content="AspirHub — A Central Platform for Aspirants" />
+    <meta property="og:description" content="AspirHub — A Central Platform for Aspirants. বিজিএস এবং আইন পরীক্ষার প্রস্তুতির জন্য সেরা প্ল্যাটফর্ম। MCQ টেস্ট এবং শিক্ষামূলক ব্লগের মাধ্যমে আপনার প্রস্তুতিকে আরও শক্তিশালী করুন।" />
+    <meta property="og:image" content="/favicon.svg" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://aspirentsbbcbymohsin.run.app/" />
+    <meta property="twitter:title" content="AspirHub — A Central Platform for Aspirants" />
+    <meta property="twitter:description" content="AspirHub — A Central Platform for Aspirants. বিজিএস এবং আইন পরীক্ষার প্রস্তুতির জন্য সেরা প্ল্যাটফর্ম। MCQ টেস্ট এবং শিক্ষামূলক ব্লগের মাধ্যমে আপনার প্রস্তুতিকে আরও শক্তিশালী করুন।" />
+    <meta property="twitter:image" content="/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" crossorigin="anonymous">
+
+    <script>
+      // Fix for "Cannot set property fetch of #<Window> which has only a getter"
+      // This error occurs when libraries try to overwrite window.fetch in environments
+      // where it's defined as a non-writable getter on the prototype.
+      (function() {
+        try {
+          const originalFetch = window.fetch;
+          if (originalFetch) {
+            Object.defineProperty(window, 'fetch', {
+              get: function() { return originalFetch; },
+              set: function(newValue) {
+                Object.defineProperty(window, 'fetch', {
+                  value: newValue,
+                  writable: true,
+                  configurable: true,
+                  enumerable: true
+                });
+              },
+              configurable: true,
+              enumerable: true
+            });
+          }
+        } catch (e) {
+          console.warn('Advanced fetch reconfig failed', e);
+          // Fallback to simple value definition
+          try {
+            const f = window.fetch;
+            Object.defineProperty(window, 'fetch', {
+              value: f,
+              writable: true,
+              configurable: true,
+              enumerable: true
+            });
+          } catch (e2) {
+            console.error('All fetch reconfig attempts failed', e2);
+          }
+        }
+      })();
+
+      // Workaround for "Attempting to parse an unsupported color function oklab"
+      // and CORS issues with remote CSS files in html-to-image
+      (function() {
+        const originalConsoleError = console.error;
+        console.error = function(...args) {
+          const msg = args[0] && typeof args[0] === 'string' ? args[0] : '';
+          if (
+            msg.includes('unsupported color function "oklab"') || 
+            msg.includes('unsupported color function "oklch"') ||
+            msg.includes('Failed to read the \'cssRules\' property') ||
+            msg.includes('Error inlining remote css file')
+          ) {
+            return;
+          }
+          originalConsoleError.apply(console, args);
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

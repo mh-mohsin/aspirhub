@@ -1,0 +1,75 @@
+<svg width="100" height="100" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ah-a" x1="18" y1="84" x2="78" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A2558" />
+      <stop offset="55%" stop-color="#0F46B5" />
+      <stop offset="100%" stop-color="#0066FF" />
+    </linearGradient>
+    <linearGradient id="ah-sw" x1="10" y1="66" x2="84" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D97706" />
+      <stop offset="48%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#FBBF24" />
+    </linearGradient>
+    <linearGradient id="ah-pl" x1="24" y1="74" x2="50" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EFF6FF" />
+      <stop offset="100%" stop-color="#FFFFFF" />
+    </linearGradient>
+    <linearGradient id="ah-pr" x1="50" y1="74" x2="76" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DBEAFE" />
+    </linearGradient>
+    <linearGradient id="ah-st" x1="74" y1="5" x2="94" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="50%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="22" fill="#FFFFFF" />
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M44.2 14.5C45.3 11.7 47.4 10 50 10C52.6 10 54.7 11.7 55.8 14.5L83 80.5C83.7 82.2 82.4 84 80.6 84H67.4C65.6 84 64 82.9 63.3 81.2L58.8 69.8C55.9 67.8 53 66.8 50 66.8C47 66.8 44.1 67.8 41.2 69.8L36.7 81.2C36 82.9 34.4 84 32.6 84H19.4C17.6 84 16.3 82.2 17 80.5L44.2 14.5ZM50 28.5L41.8 50.8H58.2L50 28.5Z"
+    fill="url(#ah-a)"
+  />
+  <path
+    d="M50 89.2C40.5 82.5 30.2 81.2 19.6 83.2C18.5 83.4 17.6 82.6 17.6 81.5V79.8C17.6 78.9 18.2 78.1 19.1 78C30.4 76 41 77.6 50 84.4C59 77.6 69.6 76 80.9 78C81.8 78.1 82.4 78.9 82.4 79.8V81.5C82.4 82.6 81.5 83.4 80.4 83.2C69.8 81.2 59.5 82.5 50 89.2Z"
+    fill="#0A2558"
+  />
+  <path
+    d="M49.2 83.6C41.4 77.8 32.8 76.2 23.4 77.8L25.9 66.8C33.8 64.9 42.4 66.8 49.2 73.2V83.6Z"
+    fill="url(#ah-pl)"
+    stroke="#0A2558"
+    stroke-width="1.2"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M50.8 83.6C58.6 77.8 67.2 76.2 76.6 77.8L74.1 66.8C66.2 64.9 57.6 66.8 50.8 73.2V83.6Z"
+    fill="url(#ah-pr)"
+    stroke="#0A2558"
+    stroke-width="1.2"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M29.5 70.2C35.2 69.1 40.6 70.3 45.2 73.6M28.6 74.1C34.4 73 40 74.2 44.8 77.4"
+    stroke="#0066FF"
+    stroke-opacity="0.35"
+    stroke-width="1.1"
+    stroke-linecap="round"
+  />
+  <path
+    d="M70.5 70.2C64.8 69.1 59.4 70.3 54.8 73.6M71.4 74.1C65.6 73 60 74.2 55.2 77.4"
+    stroke="#0066FF"
+    stroke-opacity="0.35"
+    stroke-width="1.1"
+    stroke-linecap="round"
+  />
+  <path d="M50 73.2V84.6" stroke="#0066FF" stroke-width="1.6" stroke-linecap="round" />
+  <path
+    d="M9.5 64.5C28.5 55.8 55.5 43.2 80.5 21.8C81.1 21.3 81.9 22 81.4 22.7C61.2 50.2 34.4 63.6 9.8 65.8C8.9 65.9 8.7 64.9 9.5 64.5Z"
+    fill="url(#ah-sw)"
+  />
+  <path
+    d="M84.5 5.5L86.8 12.7L94 15L86.8 17.3L84.5 24.5L82.2 17.3L75 15L82.2 12.7L84.5 5.5Z"
+    fill="url(#ah-st)"
+  />
+</svg>

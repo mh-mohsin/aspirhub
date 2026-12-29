@@ -1,0 +1,197 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "User account information, roles, commission rate, and unlocked items",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "creator", "user"] },
+        "displayName": { "type": "string" },
+        "creatorBio": { "type": "string" },
+        "commissionRate": { "type": "number" },
+        "paidTests": { "type": "array" },
+        "paidBlogs": { "type": "array" },
+        "bookmarkedBlogs": { "type": "array" },
+        "bookmarkedTests": { "type": "array" },
+        "isFullMember": { "type": "boolean" },
+        "isSuspended": { "type": "boolean" }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "Test": {
+      "title": "MCQ Test",
+      "description": "A test containing multiple MCQ questions",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "description": { "type": "string" },
+        "timeLimit": { "type": "number" },
+        "negativeMarking": { "type": "boolean" },
+        "negativeMarkValue": { "type": "number" },
+        "isPremium": { "type": "boolean" },
+        "price": { "type": "number" },
+        "isFeatured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "published", "rejected"] },
+        "questions": { "type": "array" },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "createdBy": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" }
+      }
+    },
+    "Blog": {
+      "title": "Blog Post",
+      "description": "Educational articles and study notes",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "contentType": { "type": "string", "enum": ["markdown", "html"] },
+        "category": { "type": "string", "enum": ["BJS", "BBC"] },
+        "categories": { "type": "array" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "isPremium": { "type": "boolean" },
+        "price": { "type": "number" },
+        "isFeatured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "published", "rejected"] },
+        "createdAt": { "type": "number" },
+        "updatedAt": { "type": "number" },
+        "authorId": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "authorName": { "type": "string" },
+        "views": { "type": "number" },
+        "summaryPoints": { "type": "array" },
+        "practiceQuestions": { "type": "array" },
+        "readingTimeMinutes": { "type": "number" }
+      }
+    },
+    "TestResult": {
+      "title": "Test Result",
+      "description": "Student performance in a test",
+      "type": "object",
+      "properties": {
+        "testId": { "type": "string" },
+        "testTitle": { "type": "string" },
+        "studentName": { "type": "string" },
+        "studentId": { "type": "string" },
+        "score": { "type": "number" },
+        "total": { "type": "number" },
+        "answers": { "type": "array" },
+        "submittedAt": { "type": "number" },
+        "certificateNo": { "type": "string", "pattern": "^AH[0-9]{9}$", "minLength": 11, "maxLength": 11 }
+      }
+    },
+    "PaymentRequest": {
+      "title": "Payment Request",
+      "description": "Manual payment verification requests for premium MCQ tests and blogs",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "userName": { "type": "string" },
+        "itemType": { "type": "string", "enum": ["test", "blog"] },
+        "itemId": { "type": "string" },
+        "itemTitle": { "type": "string" },
+        "creatorId": { "type": "string" },
+        "testId": { "type": "string" },
+        "testTitle": { "type": "string" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["bKash", "Nagad", "Rocket"] },
+        "senderNumber": { "type": "string" },
+        "transactionId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "userEmail", "userName", "testId", "testTitle", "amount", "method", "senderNumber", "transactionId", "status", "createdAt"]
+    },
+    "CreatorApplication": {
+      "title": "Creator Application",
+      "description": "Educator applications requesting Creator Studio access",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "fullName": { "type": "string" },
+        "bio": { "type": "string" },
+        "expertiseSubjects": { "type": "array" },
+        "sampleTopic": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["userId", "userEmail", "fullName", "bio", "expertiseSubjects", "status", "createdAt"]
+    },
+    "WithdrawalRequest": {
+      "title": "Withdrawal Request",
+      "description": "Creator bKash payout requests from available earnings balance",
+      "type": "object",
+      "properties": {
+        "creatorId": { "type": "string" },
+        "creatorName": { "type": "string" },
+        "creatorEmail": { "type": "string" },
+        "amount": { "type": "number" },
+        "bkashNumber": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "paid", "rejected"] },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["creatorId", "creatorName", "creatorEmail", "amount", "bkashNumber", "status", "createdAt"]
+    },
+    "PublicCreatorProfile": {
+      "title": "Public Creator Profile",
+      "description": "Non-PII public creator showcase profile for the creators directory",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "bio": { "type": "string" },
+        "expertiseSubjects": { "type": "array" },
+        "updatedAt": { "type": "number" }
+      },
+      "required": ["uid", "displayName"]
+    },
+    "PlatformSettings": {
+      "title": "Platform Settings",
+      "description": "Global platform configuration including announcement banner, bKash number, support contact, and maintenance mode",
+      "type": "object",
+      "properties": {
+        "announcementText": { "type": "string" },
+        "announcementActive": { "type": "boolean" },
+        "bkashNumber": { "type": "string" },
+        "supportEmail": { "type": "string" },
+        "supportPhone": { "type": "string" },
+        "maintenanceMode": { "type": "boolean" },
+        "updatedAt": { "type": "number" }
+      }
+    },
+    "BlogComment": {
+      "title": "Blog Comment",
+      "description": "Reader discussion and Q&A comments attached to study notes",
+      "type": "object",
+      "properties": {
+        "blogId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userRole": { "type": "string", "enum": ["super_admin", "admin", "creator", "user"] },
+        "text": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["blogId", "userId", "userName", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "UserProfile", "description": "User profiles" },
+    "/tests/{testId}": { "schema": "Test", "description": "MCQ tests" },
+    "/blogs/{blogId}": { "schema": "Blog", "description": "Blog posts" },
+    "/results/{resultId}": { "schema": "TestResult", "description": "Student test results" },
+    "/paymentRequests/{requestId}": { "schema": "PaymentRequest", "description": "Manual payment verification requests" },
+    "/creatorApplications/{applicationId}": { "schema": "CreatorApplication", "description": "Creator role applications" },
+    "/withdrawals/{withdrawalId}": { "schema": "WithdrawalRequest", "description": "Creator bKash withdrawal requests" },
+    "/publicCreators/{creatorId}": { "schema": "PublicCreatorProfile", "description": "Public verified creator profiles" },
+    "/platformSettings/{settingId}": { "schema": "PlatformSettings", "description": "Global platform settings" },
+    "/comments/{commentId}": { "schema": "BlogComment", "description": "Blog discussion and Q&A comments" }
+  }
+}

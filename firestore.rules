@@ -1,0 +1,380 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == 'mohsinhossain995@gmail.com' ||
+         request.auth.token.email == 'sumaiya.mim4733@gmail.com' ||
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['admin', 'super_admin']));
+    }
+
+    function isCreator() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'creator';
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidStatus(status) {
+      return status in ['pending', 'published', 'rejected'];
+    }
+
+    function isValidCertificateNo(certNo) {
+      return certNo is string && certNo.size() == 11 && certNo.matches('^AH[0-9]{9}$');
+    }
+
+    function isPassingResult(data) {
+      return 'score' in data && 'total' in data &&
+        data.score is number && data.total is number &&
+        data.total > 0 && (data.score / data.total) >= 0.5;
+    }
+
+    function isValidPaymentRequestCreate(data) {
+      return data.keys().hasAll([
+          'userId', 'userEmail', 'userName', 'testId', 'testTitle',
+          'amount', 'method', 'senderNumber', 'transactionId', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'userEmail', 'userName', 'testId', 'testTitle',
+          'itemType', 'itemId', 'itemTitle', 'creatorId',
+          'amount', 'method', 'senderNumber', 'transactionId', 'status', 'createdAt'
+        ]) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.userEmail is string && data.userEmail.size() >= 1 && data.userEmail.size() <= 200 &&
+        data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120 &&
+        (!('itemType' in data) || data.itemType in ['test', 'blog']) &&
+        (!('itemId' in data) || (data.itemId is string && isValidId(data.itemId))) &&
+        (!('itemTitle' in data) || (data.itemTitle is string && data.itemTitle.size() >= 1 && data.itemTitle.size() <= 300)) &&
+        (!('creatorId' in data) || (data.creatorId is string && isValidId(data.creatorId))) &&
+        data.testId is string && isValidId(data.testId) &&
+        data.testTitle is string && data.testTitle.size() >= 1 && data.testTitle.size() <= 300 &&
+        data.amount is number && data.amount > 0 && data.amount <= 100000 &&
+        data.method in ['bKash', 'Nagad', 'Rocket'] &&
+        data.senderNumber is string && data.senderNumber.size() >= 8 && data.senderNumber.size() <= 20 &&
+        data.transactionId is string && data.transactionId.size() >= 4 && data.transactionId.size() <= 50 &&
+        data.status == 'pending' &&
+        data.createdAt is number;
+    }
+
+    function paymentTargetExists(data) {
+      return ('itemType' in data && data.itemType == 'blog')
+        ? (('itemId' in data)
+            ? exists(/databases/$(database)/documents/blogs/$(data.itemId))
+            : exists(/databases/$(database)/documents/blogs/$(data.testId)))
+        : exists(/databases/$(database)/documents/tests/$(data.testId));
+    }
+
+    function isValidPaymentRequestStatusUpdate(data) {
+      return data.status in ['pending', 'approved', 'rejected'] &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+    }
+
+    function isValidCreatorApplicationCreate(data) {
+      return data.keys().hasAll([
+          'userId', 'userEmail', 'fullName', 'bio', 'expertiseSubjects',
+          'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'userId', 'userEmail', 'fullName', 'bio', 'expertiseSubjects',
+          'sampleTopic', 'status', 'createdAt'
+        ]) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.userEmail is string && data.userEmail.size() >= 1 && data.userEmail.size() <= 200 &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120 &&
+        data.bio is string && data.bio.size() >= 10 && data.bio.size() <= 1500 &&
+        data.expertiseSubjects is list && data.expertiseSubjects.size() >= 1 && data.expertiseSubjects.size() <= 15 &&
+        data.expertiseSubjects[0] is string &&
+        (!('sampleTopic' in data) || (data.sampleTopic is string && data.sampleTopic.size() <= 1000)) &&
+        data.status == 'pending' &&
+        data.createdAt is number;
+    }
+
+    function isValidWithdrawalCreate(data) {
+      return data.keys().hasAll([
+          'creatorId', 'creatorName', 'creatorEmail', 'amount',
+          'bkashNumber', 'status', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'creatorId', 'creatorName', 'creatorEmail', 'amount',
+          'bkashNumber', 'status', 'createdAt'
+        ]) &&
+        data.creatorId is string && data.creatorId == request.auth.uid &&
+        data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 120 &&
+        data.creatorEmail is string && data.creatorEmail.size() >= 1 && data.creatorEmail.size() <= 200 &&
+        data.amount is number && data.amount >= 50 && data.amount <= 1000000 &&
+        data.bkashNumber is string && data.bkashNumber.size() >= 8 && data.bkashNumber.size() <= 20 &&
+        data.status == 'pending' &&
+        data.createdAt is number;
+    }
+
+    function isValidPublicCreator(creatorId, data) {
+      return data.keys().hasAll(['uid', 'displayName']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'bio', 'expertiseSubjects', 'updatedAt']) &&
+        data.uid is string && data.uid == creatorId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        (!('bio' in data) || (data.bio is string && data.bio.size() <= 1500)) &&
+        (!('expertiseSubjects' in data) || (data.expertiseSubjects is list && data.expertiseSubjects.size() <= 15)) &&
+        (!('updatedAt' in data) || data.updatedAt is number);
+    }
+
+    function isValidBlogPayload(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 500000 &&
+        (!('contentType' in data) || data.contentType in ['markdown', 'html']) &&
+        (!('isPremium' in data) || data.isPremium is bool) &&
+        (!('isFeatured' in data) || data.isFeatured is bool) &&
+        (!('price' in data) || (data.price is number && data.price >= 0 && data.price <= 100000)) &&
+        (!('status' in data) || isValidStatus(data.status)) &&
+        (!('summaryPoints' in data) || (data.summaryPoints is list && data.summaryPoints.size() <= 10)) &&
+        (!('practiceQuestions' in data) || (data.practiceQuestions is list && data.practiceQuestions.size() <= 20)) &&
+        (!('readingTimeMinutes' in data) || (data.readingTimeMinutes is number && data.readingTimeMinutes >= 1 && data.readingTimeMinutes <= 300));
+    }
+
+    function isValidTestPayload(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+        data.timeLimit is number && data.timeLimit > 0 && data.timeLimit <= 600 &&
+        data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 500 &&
+        (!('isPremium' in data) || data.isPremium is bool) &&
+        (!('isFeatured' in data) || data.isFeatured is bool) &&
+        (!('price' in data) || (data.price is number && data.price >= 0 && data.price <= 100000)) &&
+        (!('status' in data) || isValidStatus(data.status));
+    }
+
+    function isValidPlatformSettings(data) {
+      return data.keys().hasOnly([
+          'announcementText', 'announcementActive', 'bkashNumber',
+          'supportEmail', 'supportPhone', 'maintenanceMode', 'updatedAt'
+        ]) &&
+        (!('announcementText' in data) || (data.announcementText is string && data.announcementText.size() <= 500)) &&
+        (!('announcementActive' in data) || data.announcementActive is bool) &&
+        (!('bkashNumber' in data) || (data.bkashNumber is string && data.bkashNumber.size() >= 8 && data.bkashNumber.size() <= 20)) &&
+        (!('supportEmail' in data) || (data.supportEmail is string && data.supportEmail.size() <= 200)) &&
+        (!('supportPhone' in data) || (data.supportPhone is string && data.supportPhone.size() <= 30)) &&
+        (!('maintenanceMode' in data) || data.maintenanceMode is bool) &&
+        (!('updatedAt' in data) || data.updatedAt is number);
+    }
+
+    function isValidBlogCommentCreate(data) {
+      return data.keys().hasAll(['blogId', 'userId', 'userName', 'text', 'createdAt']) &&
+        data.keys().hasOnly(['blogId', 'userId', 'userName', 'userRole', 'text', 'createdAt']) &&
+        data.blogId is string && isValidId(data.blogId) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120 &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 2000 &&
+        data.createdAt is number &&
+        (!('userRole' in data) ||
+          data.userRole == 'user' ||
+          (data.userRole == 'creator' && isCreator()) ||
+          (data.userRole in ['admin', 'super_admin'] && isAdmin()));
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) && isAuthenticated() && (
+        isAdmin() ||
+        (request.auth.uid == userId &&
+          (!('uid' in incoming()) || incoming().uid == request.auth.uid) &&
+          (!('role' in incoming()) || incoming().role == 'user') &&
+          (!('isFullMember' in incoming()) || incoming().isFullMember == false) &&
+          (!('isSuspended' in incoming()) || incoming().isSuspended != true) &&
+          (!('commissionRate' in incoming()) || incoming().commissionRate == 80) &&
+          (!('paidTests' in incoming()) || (incoming().paidTests is list && incoming().paidTests.size() == 0)) &&
+          (!('paidBlogs' in incoming()) || (incoming().paidBlogs is list && incoming().paidBlogs.size() == 0)) &&
+          (!('displayName' in incoming()) || (incoming().displayName is string && incoming().displayName.size() <= 120)) &&
+          (!('creatorBio' in incoming()) || (incoming().creatorBio is string && incoming().creatorBio.size() <= 1500)) &&
+          (!('bookmarkedBlogs' in incoming()) || (incoming().bookmarkedBlogs is list && incoming().bookmarkedBlogs.size() <= 500)) &&
+          (!('bookmarkedTests' in incoming()) || (incoming().bookmarkedTests is list && incoming().bookmarkedTests.size() <= 500)))
+      );
+      allow update: if isValidId(userId) && isAuthenticated() && (
+        isAdmin() ||
+        (request.auth.uid == userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'creatorBio', 'bookmarkedBlogs', 'bookmarkedTests']) &&
+          (!('displayName' in incoming()) || (incoming().displayName is string && incoming().displayName.size() <= 120)) &&
+          (!('creatorBio' in incoming()) || (incoming().creatorBio is string && incoming().creatorBio.size() <= 1500)) &&
+          (!('bookmarkedBlogs' in incoming()) || (incoming().bookmarkedBlogs is list && incoming().bookmarkedBlogs.size() <= 500)) &&
+          (!('bookmarkedTests' in incoming()) || (incoming().bookmarkedTests is list && incoming().bookmarkedTests.size() <= 500)))
+      );
+      allow delete: if isValidId(userId) && isAdmin();
+    }
+
+    // Public creators showcase (non-PII)
+    match /publicCreators/{creatorId} {
+      allow read: if true;
+      allow create, update: if isValidId(creatorId) &&
+        isValidPublicCreator(creatorId, incoming()) &&
+        (isAdmin() || (isOwner(creatorId) && isCreator()));
+      allow delete: if isValidId(creatorId) && isAdmin();
+    }
+
+    // Creator applications collection
+    match /creatorApplications/{applicationId} {
+      allow get: if isValidId(applicationId) && isAuthenticated() &&
+        (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isAuthenticated() &&
+        (existing().userId == request.auth.uid || isAdmin());
+      allow create: if isValidId(applicationId) && isAuthenticated() &&
+        isValidCreatorApplicationCreate(incoming());
+      allow update: if isValidId(applicationId) && isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+        incoming().status in ['pending', 'approved', 'rejected'];
+      allow delete: if isValidId(applicationId) && isAdmin();
+    }
+
+    // Tests collection
+    match /tests/{testId} {
+      allow read: if true;
+      allow create: if isValidId(testId) && isValidTestPayload(incoming()) && (
+        isAdmin() ||
+        (isCreator() &&
+          (incoming().createdBy == request.auth.uid ||
+           ('authorId' in incoming() && incoming().authorId == request.auth.uid)) &&
+          (!('status' in incoming()) || incoming().status in ['pending', 'published']) &&
+          (!('isFeatured' in incoming()) || incoming().isFeatured == false))
+      );
+      allow update: if isValidId(testId) && isValidTestPayload(incoming()) && (
+        isAdmin() ||
+        (isCreator() &&
+          (existing().createdBy == request.auth.uid ||
+           ('authorId' in existing() && existing().authorId == request.auth.uid)) &&
+          incoming().createdBy == existing().createdBy &&
+          (!('authorId' in existing()) || incoming().authorId == existing().authorId) &&
+          (!('status' in incoming()) || incoming().status in ['pending', 'published']) &&
+          (!('isFeatured' in incoming()) || incoming().isFeatured == (('isFeatured' in existing()) ? existing().isFeatured : false)))
+      );
+      allow delete: if isValidId(testId) && (
+        isAdmin() ||
+        (isAuthenticated() &&
+          (('createdBy' in existing() && existing().createdBy == request.auth.uid) ||
+           ('authorId' in existing() && existing().authorId == request.auth.uid)))
+      );
+    }
+
+    // Results collection
+    match /results/{resultId} {
+      allow read: if true; // Allow anyone with the ID or certificate number to view/verify the result
+      allow create: if !('certificateNo' in incoming()) ||
+        (isValidCertificateNo(incoming().certificateNo) && isPassingResult(incoming())); // Allow guests to submit results; validate certificateNo if present
+      allow update: if isValidId(resultId) && (
+        isAdmin() ||
+        ((!('certificateNo' in existing()) || existing().certificateNo == null || existing().certificateNo == '') &&
+         incoming().diff(existing()).affectedKeys().hasOnly(['certificateNo']) &&
+         isValidCertificateNo(incoming().certificateNo) &&
+         isPassingResult(existing()))
+      );
+      allow delete: if isValidId(resultId) && isAdmin();
+    }
+
+    // Blogs collection
+    match /blogs/{blogId} {
+      allow read: if true;
+      allow create: if isValidId(blogId) && isValidBlogPayload(incoming()) && (
+        isAdmin() ||
+        (isCreator() &&
+          incoming().authorId == request.auth.uid &&
+          (!('status' in incoming()) || incoming().status in ['pending', 'published']) &&
+          (!('isFeatured' in incoming()) || incoming().isFeatured == false))
+      );
+      allow update: if isValidId(blogId) && isValidBlogPayload(incoming()) && (
+        isAdmin() ||
+        (isCreator() &&
+          existing().authorId == request.auth.uid &&
+          incoming().authorId == existing().authorId &&
+          (!('status' in incoming()) || incoming().status in ['pending', 'published']) &&
+          (!('isFeatured' in incoming()) || incoming().isFeatured == (('isFeatured' in existing()) ? existing().isFeatured : false)))
+      );
+      allow delete: if isValidId(blogId) && (
+        isAdmin() ||
+        (isAuthenticated() &&
+          (('authorId' in existing() && existing().authorId == request.auth.uid) ||
+           ('createdBy' in existing() && existing().createdBy == request.auth.uid)))
+      );
+    }
+
+    // Payment requests collection
+    match /paymentRequests/{requestId} {
+      allow get: if isAuthenticated() && isValidId(requestId) &&
+        (existing().userId == request.auth.uid ||
+         ('creatorId' in existing() && existing().creatorId == request.auth.uid && isCreator()) ||
+         isAdmin());
+      allow list: if isAuthenticated() &&
+        (existing().userId == request.auth.uid ||
+         ('creatorId' in existing() && existing().creatorId == request.auth.uid && isCreator()) ||
+         isAdmin());
+      allow create: if isAuthenticated() && isValidId(requestId) &&
+        isValidPaymentRequestCreate(incoming()) &&
+        paymentTargetExists(incoming());
+      allow update: if isAdmin() && isValidId(requestId) &&
+        isValidPaymentRequestStatusUpdate(incoming());
+      allow delete: if isAdmin() && isValidId(requestId);
+    }
+
+    // Creator withdrawals collection
+    match /withdrawals/{withdrawalId} {
+      allow get: if isValidId(withdrawalId) && isAuthenticated() &&
+        (existing().creatorId == request.auth.uid || isAdmin());
+      allow list: if isAuthenticated() &&
+        (existing().creatorId == request.auth.uid || isAdmin());
+      allow create: if isValidId(withdrawalId) &&
+        (isCreator() || isAdmin()) &&
+        isValidWithdrawalCreate(incoming());
+      allow update: if isValidId(withdrawalId) && isAdmin() &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+        incoming().status in ['pending', 'paid', 'rejected'];
+      allow delete: if isValidId(withdrawalId) && isAdmin();
+    }
+
+    // Platform settings (single general doc, public read, admin write)
+    match /platformSettings/{settingId} {
+      allow read: if true;
+      allow write: if isValidId(settingId) && isAdmin() && isValidPlatformSettings(incoming());
+    }
+
+    // Blog comments / Q&A collection
+    match /comments/{commentId} {
+      allow read: if true;
+      allow create: if isAuthenticated() &&
+        isValidId(commentId) &&
+        isValidBlogCommentCreate(incoming()) &&
+        exists(/databases/$(database)/documents/blogs/$(incoming().blogId)) &&
+        (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+          !('isSuspended' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isSuspended != true);
+      allow update: if false;
+      allow delete: if isAuthenticated() &&
+        isValidId(commentId) &&
+        (isAdmin() ||
+          existing().userId == request.auth.uid ||
+          (exists(/databases/$(database)/documents/blogs/$(existing().blogId)) &&
+            get(/databases/$(database)/documents/blogs/$(existing().blogId)).data.authorId == request.auth.uid));
+    }
+  }
+}
